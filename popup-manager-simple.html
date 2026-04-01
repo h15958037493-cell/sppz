@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>内容推送配置 - 科普宣教系统</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:#f0f2f5;display:flex;height:100vh;overflow:hidden;font-size:14px;color:#333}
+
+/* ── Sidebar ── */
+.sidebar{width:180px;background:#fff;border-right:1px solid #e8e8e8;display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #e8e8e8}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,#1890ff,#096dd9);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:18px;height:18px;fill:#fff}
+.logo-text{font-size:14px;font-weight:600;color:#1890ff}
+.nav{flex:1;padding:8px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:12px 20px;cursor:pointer;color:#555;transition:.15s;font-size:14px}
+.nav-item:hover{background:#e6f7ff;color:#1890ff}
+.nav-item.active{background:#e6f7ff;color:#1890ff;border-right:3px solid #1890ff;font-weight:500}
+.nav-item svg{width:16px;height:16px;flex-shrink:0}
+
+/* ── Main ── */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:52px;background:#fff;border-bottom:1px solid #e8e8e8;display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0}
+.breadcrumb{font-size:14px;color:#999;display:flex;align-items:center;gap:6px}
+.breadcrumb .bc-link{color:#1890ff;cursor:pointer}
+.breadcrumb .bc-link:hover{text-decoration:underline}
+.breadcrumb .bc-sep{color:#ccc}
+.breadcrumb .bc-cur{color:#333;font-weight:500}
+.user{display:flex;align-items:center;gap:8px;font-size:13px;color:#555}
+.avatar{width:30px;height:30px;border-radius:50%;background:#1890ff;display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600}
+.content{flex:1;overflow-y:auto;padding:20px}
+
+/* ── Filter bar ── */
+.filter-card{background:#fff;border-radius:8px;padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search-wrap{display:flex;border:1px solid #d9d9d9;border-radius:6px;overflow:hidden}
+.search-wrap input{border:none;outline:none;padding:7px 12px;font-size:13px;width:200px;color:#333}
+.search-wrap input::placeholder{color:#bbb}
+.btn-search{background:#1890ff;color:#fff;border:none;padding:7px 16px;cursor:pointer;font-size:13px}
+.btn-search:hover{background:#096dd9}
+select.filter-sel{border:1px solid #d9d9d9;border-radius:6px;padding:7px 28px 7px 10px;font-size:13px;color:#333;outline:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23bbb'/%3E%3C/svg%3E") no-repeat right 10px center;cursor:pointer}
+.btn-reset{background:#fff;border:1px solid #d9d9d9;border-radius:6px;padding:7px 14px;color:#555;cursor:pointer;font-size:13px}
+.btn-reset:hover{border-color:#1890ff;color:#1890ff}
+.ml-auto{margin-left:auto}
+.btn-outline{background:#fff;border:1px solid #1890ff;border-radius:6px;padding:7px 16px;cursor:pointer;font-size:13px;color:#1890ff;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.btn-outline:hover{background:#e6f7ff}
+.btn-primary{background:#1890ff;color:#fff;border:none;border-radius:6px;padding:7px 16px;cursor:pointer;font-size:13px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.btn-primary:hover{background:#096dd9}
+
+/* ── Group folder grid ── */
+.group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-bottom:16px}
+.group-folder{background:#fff;border-radius:10px;border:1px solid #e8e8e8;cursor:pointer;overflow:hidden;transition:.15s;position:relative}
+.group-folder:hover{border-color:#91caff;box-shadow:0 2px 12px rgba(24,144,255,.1);transform:translateY(-1px)}
+.group-folder-top{height:8px}
+.group-folder-body{padding:16px}
+.group-folder-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.group-folder-icon svg{width:22px;height:22px;fill:#fff}
+.group-folder-name{font-size:14px;font-weight:600;color:#222;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.group-folder-meta{font-size:12px;color:#aaa;margin-bottom:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.group-folder-footer{display:flex;align-items:center;justify-content:space-between}
+.group-folder-count{font-size:12px;color:#888;display:flex;align-items:center;gap:4px}
+.group-folder-count b{color:#1890ff;font-weight:600}
+.group-folder-actions{display:flex;gap:4px;opacity:0;transition:.15s}
+.group-folder:hover .group-folder-actions{opacity:1}
+.gf-act{border:none;background:none;cursor:pointer;font-size:11px;color:#aaa;padding:3px 6px;border-radius:4px;transition:.15s}
+.gf-act:hover{background:#f0f8ff;color:#1890ff}
+.gf-act.danger:hover{background:#fff1f0;color:#f5222d}
+
+.add-group-card{background:#fff;border-radius:10px;border:1.5px dashed #d9d9d9;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:32px 16px;transition:.15s;min-height:152px}
+.add-group-card:hover{border-color:#1890ff;background:#f0f8ff}
+.add-group-card .add-icon{width:36px;height:36px;border-radius:50%;background:#f0f8ff;display:flex;align-items:center;justify-content:center;font-size:20px;color:#1890ff;transition:.15s}
+.add-group-card:hover .add-icon{background:#e6f7ff}
+.add-group-card span{font-size:13px;color:#aaa}
+.add-group-card:hover span{color:#1890ff}
+
+/* ── Rule list (inside group) ── */
+.table-card{background:#fff;border-radius:8px;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{background:#fafafa;padding:12px 16px;text-align:left;font-weight:500;color:#666;font-size:13px;border-bottom:1px solid #f0f0f0;white-space:nowrap}
+td{padding:13px 16px;border-bottom:1px solid #f5f5f5;font-size:13px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafcff}
+.tag{display:inline-block;padding:2px 10px;border-radius:4px;font-size:12px;font-weight:500}
+.tag-ev{background:#e6f7ff;color:#1890ff}
+.tag-time{background:#f9f0ff;color:#722ed1}
+.tag-cond{background:#fff7e6;color:#d46b08}
+.tag-adv{background:#f6ffed;color:#389e0d}
+.tag-wx{background:#f0f5ff;color:#597ef7;margin-right:4px}
+.tag-sms{background:#fff7e6;color:#fa8c16;margin-right:4px}
+.tag-app{background:#f6ffed;color:#52c41a;margin-right:4px}
+.badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.badge-on{background:#f6ffed;color:#52c41a;border:1px solid #b7eb8f}
+.badge-off{background:#fff1f0;color:#f5222d;border:1px solid #ffa39e}
+.badge-draft{background:#fffbe6;color:#faad14;border:1px solid #ffe58f}
+.cond-preview{color:#888;font-size:12px;max-width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.action-wrap{display:flex;align-items:center;gap:6px}
+.btn-sm{border:none;border-radius:4px;padding:4px 12px;font-size:12px;cursor:pointer;font-weight:500;white-space:nowrap}
+.btn-prev{background:#fff;border:1px solid #d9d9d9;color:#555}.btn-prev:hover{border-color:#1890ff;color:#1890ff}
+.btn-edit{background:#1890ff;color:#fff}.btn-edit:hover{background:#096dd9}
+.btn-enable{background:#52c41a;color:#fff}.btn-enable:hover{background:#389e0d}
+.btn-disable{background:#fff;border:1px solid #d9d9d9;color:#555}.btn-disable:hover{border-color:#faad14;color:#faad14}
+.btn-del{background:#ff4d4f;color:#fff}.btn-del:hover{background:#cf1322}
+.pagination{display:flex;justify-content:flex-end;align-items:center;padding:14px 20px;gap:6px}
+.pagination button{border:1px solid #d9d9d9;background:#fff;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:13px;color:#555}
+.pagination button:hover{border-color:#1890ff;color:#1890ff}
+.pagination button.active{background:#1890ff;border-color:#1890ff;color:#fff}
+.pagination span{font-size:13px;color:#999;margin:0 4px}
+
+/* ── AI 自然语言输入框 ── */
+.ai-bar{background:#fff;border-radius:8px;border:1.5px solid #91caff;padding:14px 16px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px;position:relative}
+.ai-bar-hd{display:flex;align-items:center;gap:8px}
+.ai-badge{background:linear-gradient(90deg,#1890ff,#722ed1);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:20px;letter-spacing:.5px}
+.ai-bar-tip{font-size:12px;color:#888}
+.ai-input-row{display:flex;gap:8px}
+.ai-textarea{flex:1;border:1px solid #d9d9d9;border-radius:6px;padding:10px 14px;font-size:13px;color:#333;outline:none;font-family:inherit;resize:none;height:52px;line-height:1.6;transition:.15s}
+.ai-textarea:focus{border-color:#1890ff;box-shadow:0 0 0 2px rgba(24,144,255,.1)}
+.ai-textarea::placeholder{color:#bbb}
+.btn-ai{background:linear-gradient(135deg,#1890ff,#722ed1);color:#fff;border:none;border-radius:6px;padding:10px 20px;font-size:13px;cursor:pointer;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:6px;align-self:flex-end;transition:.15s;min-width:100px;justify-content:center}
+.btn-ai:hover{opacity:.9}
+.btn-ai:disabled{opacity:.6;cursor:not-allowed}
+.ai-examples{display:flex;gap:6px;flex-wrap:wrap}
+.ai-eg{font-size:11px;color:#1890ff;background:#e6f7ff;border-radius:4px;padding:2px 8px;cursor:pointer;transition:.15s;border:1px solid #bae0ff}
+.ai-eg:hover{background:#bae0ff}
+
+/* ── AI 解析结果预览 ── */
+.ai-result{background:#f6ffed;border:1px solid #b7eb8f;border-radius:8px;padding:14px 16px;margin-bottom:16px;display:none}
+.ai-result.show{display:block}
+.ai-result-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.ai-result-title{font-size:13px;font-weight:600;color:#237804;display:flex;align-items:center;gap:6px}
+.ai-result-actions{display:flex;gap:8px}
+.btn-confirm-rule{background:#52c41a;border:none;border-radius:5px;padding:5px 14px;font-size:12px;color:#fff;cursor:pointer;font-weight:500}
+.btn-confirm-rule:hover{background:#389e0d}
+.btn-edit-rule{background:#fff;border:1px solid #d9d9d9;border-radius:5px;padding:5px 14px;font-size:12px;color:#555;cursor:pointer}
+.btn-edit-rule:hover{border-color:#1890ff;color:#1890ff}
+.rule-preview-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rule-preview-item{background:#fff;border-radius:6px;padding:10px 12px;border:1px solid #e8e8e8}
+.rpi-label{font-size:11px;color:#aaa;margin-bottom:4px}
+.rpi-val{font-size:12px;color:#333;font-weight:500;line-height:1.4}
+.rpi-tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:11px;font-weight:500}
+
+/* ── Modal ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:10px;width:760px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,.18)}
+.modal-hd{padding:18px 24px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-title{font-size:16px;font-weight:600;color:#222}
+.modal-close{width:28px;height:28px;border:none;background:none;cursor:pointer;color:#999;font-size:20px;border-radius:4px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:#f5f5f5;color:#555}
+.modal-body{padding:24px;overflow-y:auto;flex:1}
+.modal-ft{padding:16px 24px;border-top:1px solid #f0f0f0;display:flex;justify-content:flex-end;gap:10px;flex-shrink:0}
+.sec-hd{font-size:13px;font-weight:600;color:#222;margin-bottom:12px;margin-top:20px;padding-bottom:8px;border-bottom:1px solid #f0f0f0;display:flex;align-items:center;justify-content:space-between}
+.sec-hd:first-child{margin-top:0}
+.sec-hd-l{display:flex;align-items:center;gap:6px}
+.sec-hd-l::before{content:'';display:inline-block;width:3px;height:14px;background:#1890ff;border-radius:2px}
+.req{color:#f5222d;margin-left:2px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:13px;color:#555;font-weight:500}
+.form-inp,.form-sel{border:1px solid #d9d9d9;border-radius:6px;padding:8px 12px;font-size:13px;color:#333;outline:none;font-family:inherit;transition:.15s;width:100%}
+.form-inp:focus,.form-sel:focus{border-color:#1890ff;box-shadow:0 0 0 2px rgba(24,144,255,.12)}
+.form-sel{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23bbb'/%3E%3C/svg%3E") no-repeat right 10px center;cursor:pointer}
+
+/* trigger tabs */
+.trigger-tabs{display:flex;gap:0;border:1px solid #e8e8e8;border-radius:8px;overflow:hidden;margin-bottom:16px}
+.trig-tab{flex:1;padding:10px 6px;text-align:center;cursor:pointer;font-size:12px;color:#666;background:#fafafa;border-right:1px solid #e8e8e8;transition:.15s;display:flex;flex-direction:column;align-items:center;gap:3px}
+.trig-tab:last-child{border-right:none}
+.trig-tab:hover{background:#f0f8ff;color:#1890ff}
+.trig-tab.active{background:#fff;color:#1890ff;font-weight:500;position:relative}
+.trig-tab.active::after{content:'';position:absolute;bottom:0;left:20%;right:20%;height:2px;background:#1890ff;border-radius:2px 2px 0 0}
+.trig-tab-icon{font-size:16px}
+.trig-tab-desc{font-size:10px;color:#aaa}
+.trig-tab.active .trig-tab-desc{color:#91caff}
+.trig-panel{display:none}
+.trig-panel.show{display:block}
+
+/* event cards */
+.ev-group{margin-bottom:14px}
+.ev-group-label{font-size:12px;color:#888;font-weight:500;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.ev-group-label::before{content:'';display:inline-block;width:4px;height:4px;border-radius:50%;background:#1890ff}
+.ev-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ev-card{border:1.5px solid #e8e8e8;border-radius:8px;padding:10px;cursor:pointer;background:#fff;transition:.15s;display:flex;align-items:center;gap:8px}
+.ev-card:hover{border-color:#91caff;background:#f0f8ff}
+.ev-card.active{border-color:#1890ff;background:#e6f7ff}
+.ev-icon-sm{font-size:16px;flex-shrink:0}
+.ev-name{font-size:12px;font-weight:500;color:#333}
+.ev-card.active .ev-name{color:#1890ff}
+.ev-desc{font-size:11px;color:#aaa;margin-top:1px}
+
+/* cond builder */
+.cond-builder{background:#fafafa;border:1px solid #e8e8e8;border-radius:8px;padding:14px}
+.logic-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.logic-bar>span{font-size:12px;color:#888}
+.logic-btn{padding:3px 12px;border-radius:4px;border:1px solid #d9d9d9;background:#fff;font-size:12px;color:#555;cursor:pointer;transition:.15s}
+.logic-btn.active{background:#1890ff;border-color:#1890ff;color:#fff}
+.logic-hint{margin-left:auto;font-size:11px;color:#bbb}
+.cond-row-item{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:9px 12px;margin-bottom:8px}
+.cond-idx{width:20px;height:20px;border-radius:50%;background:#f0f0f0;font-size:11px;color:#888;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:500}
+.cond-sel{border:1px solid #d9d9d9;border-radius:5px;padding:6px 10px;font-size:12px;color:#333;outline:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5L9 0z' fill='%23bbb'/%3E%3C/svg%3E") no-repeat right 8px center;padding-right:22px;cursor:pointer;appearance:none;transition:.15s}
+.cond-sel:focus{border-color:#1890ff}
+.cond-sel:disabled{background:#f5f5f5;color:#bbb;cursor:not-allowed}
+.cond-field-w{min-width:126px}.cond-op-w{min-width:100px}
+.cond-val-wrap{flex:1;position:relative}
+.val-display{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:32px;padding:4px 10px;border:1px solid #d9d9d9;border-radius:5px;cursor:pointer;background:#fff;transition:.15s}
+.val-display:hover{border-color:#91caff}
+.val-display.open{border-color:#1890ff;box-shadow:0 0 0 2px rgba(24,144,255,.1)}
+.val-ph{font-size:12px;color:#bbb;pointer-events:none}
+.val-tag{display:inline-flex;align-items:center;gap:3px;background:#e6f7ff;color:#1890ff;border-radius:3px;padding:2px 4px 2px 7px;font-size:11px;font-weight:500}
+.val-tag-x{cursor:pointer;opacity:.6;padding:1px 2px;border-radius:2px;line-height:1;font-size:12px}
+.val-tag-x:hover{opacity:1;background:#bae0ff}
+.val-dd{position:absolute;top:calc(100% + 4px);left:0;right:0;background:#fff;border:1px solid #91caff;border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.1);z-index:300;display:none;overflow:hidden}
+.val-dd.show{display:block}
+.val-dd-sb{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid #f0f0f0}
+.val-dd-sb input{border:none;outline:none;font-size:12px;color:#333;width:100%;background:transparent}
+.val-dd-list{max-height:150px;overflow-y:auto}
+.dd-opt{display:flex;align-items:center;gap:8px;padding:7px 12px;cursor:pointer;font-size:12px;color:#333;transition:.1s}
+.dd-opt:hover{background:#f0f8ff;color:#1890ff}
+.dd-opt.sel{background:#e6f7ff;color:#1890ff;font-weight:500}
+.dd-cb{width:13px;height:13px;border:1.5px solid #d9d9d9;border-radius:3px;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.15s;background:#fff}
+.dd-opt.sel .dd-cb{border-color:#1890ff;background:#1890ff}
+.dd-opt.sel .dd-cb::after{content:'';display:block;width:7px;height:3.5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translate(0,-1px)}
+.num-wrap,.range-wrap{display:flex;align-items:center;gap:6px}
+.num-inp{border:1px solid #d9d9d9;border-radius:5px;padding:6px 10px;font-size:12px;color:#333;outline:none;width:100px;transition:.15s}
+.num-inp:focus{border-color:#1890ff}
+.range-inp{border:1px solid #d9d9d9;border-radius:5px;padding:6px 10px;font-size:12px;color:#333;outline:none;width:76px;transition:.15s}
+.range-inp:focus{border-color:#1890ff}
+.num-unit{font-size:12px;color:#888}
+.text-inp{border:1px solid #d9d9d9;border-radius:5px;padding:6px 10px;font-size:12px;color:#333;outline:none;width:100%;transition:.15s}
+.text-inp:focus{border-color:#1890ff}
+.inp-disabled{border:1px solid #f0f0f0;border-radius:5px;padding:6px 10px;font-size:12px;color:#ccc;width:100%;background:#fafafa}
+.cond-del{width:24px;height:24px;border:none;background:none;cursor:pointer;color:#ccc;font-size:16px;display:flex;align-items:center;justify-content:center;border-radius:4px;flex-shrink:0;transition:.15s}
+.cond-del:hover{background:#fff1f0;color:#f5222d}
+.btn-add-cond{width:100%;margin-top:8px;border:1px dashed #d9d9d9;background:#fff;border-radius:6px;padding:7px;font-size:12px;color:#1890ff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;transition:.15s}
+.btn-add-cond:hover{border-color:#1890ff;background:#f0f8ff}
+
+/* content picker */
+.content-mode-switch{display:flex;gap:0;border:1px solid #e8e8e8;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.cm-btn{flex:1;padding:9px;text-align:center;cursor:pointer;font-size:13px;color:#666;background:#fafafa;border-right:1px solid #e8e8e8;transition:.15s}
+.cm-btn:last-child{border-right:none}
+.cm-btn:hover{background:#f0f8ff;color:#1890ff}
+.cm-btn.active{background:#fff;color:#1890ff;font-weight:500}
+.cm-btn-desc{font-size:11px;color:#aaa;margin-top:2px}
+.cm-btn.active .cm-btn-desc{color:#91caff}
+.cm-panel{display:none}
+.cm-panel.show{display:block}
+.picker-wrap{border:1px solid #e8e8e8;border-radius:8px;overflow:hidden}
+.picker-toolbar{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fafafa;border-bottom:1px solid #f0f0f0;flex-wrap:wrap}
+.pk-search{display:flex;align-items:center;gap:6px;border:1px solid #d9d9d9;border-radius:5px;padding:5px 10px;background:#fff;transition:.15s;flex:1;min-width:140px}
+.pk-search:focus-within{border-color:#1890ff}
+.pk-search input{border:none;outline:none;font-size:12px;color:#333;width:100%;background:transparent}
+.pk-filter{border:1px solid #d9d9d9;border-radius:5px;padding:5px 22px 5px 10px;font-size:12px;color:#333;outline:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='5'%3E%3Cpath d='M0 0l4.5 5L9 0z' fill='%23bbb'/%3E%3C/svg%3E") no-repeat right 8px center;cursor:pointer}
+.pk-total{font-size:12px;color:#999;margin-left:auto;white-space:nowrap}
+.picker-body{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #f0f0f0}
+.pk-left{overflow-y:auto;max-height:200px}
+.pk-right{overflow-y:auto;max-height:200px;background:#fafafe;border-left:1px solid #f0f0f0}
+.pk-item{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border-bottom:1px solid #f5f5f5;cursor:pointer;transition:.12s}
+.pk-item:hover{background:#f0f8ff}
+.pk-item.checked{background:#e6f7ff}
+.pk-cb{width:14px;height:14px;border:1.5px solid #ccc;border-radius:3px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s;background:#fff}
+.pk-item.checked .pk-cb{border-color:#1890ff;background:#1890ff}
+.pk-item.checked .pk-cb::after{content:'';display:block;width:7px;height:3.5px;border-left:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(-45deg) translate(0,-1px)}
+.pk-info{flex:1;min-width:0}
+.pk-name{font-size:12px;font-weight:500;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-item.checked .pk-name{color:#1890ff}
+.pk-meta{font-size:11px;color:#aaa;margin-top:2px}
+.pk-cat{display:inline-block;font-size:10px;padding:1px 5px;border-radius:3px;background:#f0f0f0;color:#888;margin-right:3px}
+.pk-item.checked .pk-cat{background:#bae0ff;color:#096dd9}
+.sel-hd{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;border-bottom:1px solid #f0f0f0;font-size:12px;color:#888}
+.sel-clear{border:none;background:none;font-size:12px;color:#1890ff;cursor:pointer;padding:0}
+.sel-item{display:flex;align-items:center;padding:8px 12px;border-bottom:1px solid #f5f5f5;gap:8px}
+.sel-name{width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;color:#333;font-weight:500}
+.option-edit{flex:1;min-width:150px}
+.sel-order{width:18px;height:18px;border-radius:50%;background:#e6f7ff;color:#1890ff;font-size:10px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sel-del{width:18px;height:18px;border:none;background:none;cursor:pointer;color:#ccc;font-size:14px;display:flex;align-items:center;justify-content:center;border-radius:3px;flex-shrink:0;transition:.15s}
+.sel-del:hover{background:#fff1f0;color:#f5222d}
+.sel-empty{padding:36px 12px;text-align:center;font-size:12px;color:#ccc}
+.picker-footer{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#fafafa;border-top:1px solid #f0f0f0}
+.pk-footer-tip{font-size:12px;color:#888}
+.pk-footer-tip b{color:#1890ff;font-weight:500}
+.bundle-name-row{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:10px 12px;background:#fff7e6;border:1px solid #ffd591;border-radius:8px}
+.bundle-name-row label{font-size:12px;color:#d46b08;font-weight:500;white-space:nowrap}
+.bundle-name-inp{border:1px solid #ffc069;border-radius:5px;padding:6px 10px;font-size:12px;color:#333;outline:none;flex:1;background:#fff}
+.channel-list{display:flex;flex-wrap:wrap;gap:10px}
+.ch-item{display:flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid #e8e8e8;border-radius:8px;cursor:pointer;transition:.15s;font-size:13px;color:#555;user-select:none}
+.ch-item:hover{border-color:#1890ff;background:#f0f8ff}
+.ch-item.selected{border-color:#1890ff;background:#e6f7ff;color:#1890ff;font-weight:500}
+.delay-row{display:flex;align-items:center;gap:8px}
+.delay-row input{width:76px;border:1px solid #d9d9d9;border-radius:6px;padding:7px 10px;font-size:13px;color:#333;outline:none;transition:.15s}
+.delay-row input:focus{border-color:#1890ff}
+.delay-row span{font-size:13px;color:#888}
+.btn-fc{background:#fff;border:1px solid #d9d9d9;border-radius:6px;padding:8px 20px;font-size:13px;color:#555;cursor:pointer}
+.btn-fc:hover{border-color:#1890ff;color:#1890ff}
+.btn-ft{background:#fff;border:1px solid #1890ff;border-radius:6px;padding:8px 20px;font-size:13px;color:#1890ff;cursor:pointer}
+.btn-ft:hover{background:#e6f7ff}
+.btn-fs{background:#1890ff;border:none;border-radius:6px;padding:8px 20px;font-size:13px;color:#fff;cursor:pointer;font-weight:500}
+.btn-fs:hover{background:#096dd9}
+
+/* group create modal */
+.gm-color-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.gm-color-dot{width:24px;height:24px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.15s;flex-shrink:0}
+.gm-color-dot.active{border-color:#333 !important}
+
+/* loading spinner */
+.spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 14.5v-9l6 4.5-6 4.5z"/></svg></div>
+    <div class="logo-text">科普宣教系统</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>医院管理</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>科室管理</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>分类管理</div>
+    <div class="nav-item"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>视频配置</div>
+    <div class="nav-item active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V6h16v12zM6 10h2v2H6zm0 4h8v2H6zm4-4h8v2h-8z"/></svg>内容推送配置</div>
+  </nav>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div class="breadcrumb" id="breadcrumb">
+      <span class="bc-cur">内容推送配置</span>
+    </div>
+    <div class="user">
+      <div class="avatar">A</div>
+      <div><div style="font-weight:500;font-size:13px">admin01</div><div style="font-size:11px;color:#aaa">系统管理员</div></div>
+    </div>
+  </div>
+  <div class="content" id="mainContent">
+
+    <!-- ══ 分组首页 ══ -->
+    <div id="pageGroups">
+      <div class="filter-card">
+        <div class="search-wrap">
+          <input type="text" placeholder="搜索宣教组…">
+          <button class="btn-search">搜索</button>
+        </div>
+        <select class="filter-sel"><option>全部医院</option><option>衢州人民医院</option><option>浙大一院</option></select>
+        <select class="filter-sel"><option>全部科室</option><option>消化内科</option><option>心血管内科</option></select>
+        <button class="btn-primary ml-auto" onclick="openGroupModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新建宣教组
+        </button>
+      </div>
+      <div class="group-grid" id="groupGrid">
+        <!-- 预置组 -->
+        <div class="group-folder" onclick="enterGroup('幽门螺杆菌全程管理','衢州人民医院 · 消化内科','#c41d7f',3)">
+          <div class="group-folder-top" style="background:#c41d7f"></div>
+          <div class="group-folder-body">
+            <div class="group-folder-icon" style="background:#c41d7f"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
+            <div class="group-folder-name">幽门螺杆菌全程管理</div>
+            <div class="group-folder-meta">衢州人民医院 · 消化内科 · 检查宣教</div>
+            <div class="group-folder-footer">
+              <div class="group-folder-count"><b>3</b> 条推送规则</div>
+              <div class="group-folder-actions">
+                <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+                <button class="gf-act danger" onclick="event.stopPropagation()">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="group-folder" onclick="enterGroup('肠镜检查宣教','衢州人民医院 · 消化内科','#237804',4)">
+          <div class="group-folder-top" style="background:#237804"></div>
+          <div class="group-folder-body">
+            <div class="group-folder-icon" style="background:#237804"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
+            <div class="group-folder-name">肠镜检查宣教</div>
+            <div class="group-folder-meta">衢州人民医院 · 消化内科 · 检查宣教</div>
+            <div class="group-folder-footer">
+              <div class="group-folder-count"><b>4</b> 条推送规则</div>
+              <div class="group-folder-actions">
+                <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+                <button class="gf-act danger" onclick="event.stopPropagation()">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="group-folder" onclick="enterGroup('心血管慢病管理','浙大一院 · 心血管内科','#d46b08',1)">
+          <div class="group-folder-top" style="background:#d46b08"></div>
+          <div class="group-folder-body">
+            <div class="group-folder-icon" style="background:#d46b08"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
+            <div class="group-folder-name">心血管慢病管理</div>
+            <div class="group-folder-meta">浙大一院 · 心血管内科 · 慢病随访</div>
+            <div class="group-folder-footer">
+              <div class="group-folder-count"><b>1</b> 条推送规则</div>
+              <div class="group-folder-actions">
+                <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+                <button class="gf-act danger" onclick="event.stopPropagation()">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="group-folder" onclick="enterGroup('糖尿病管理','浙大一院 · 内分泌科','#531dab',2)">
+          <div class="group-folder-top" style="background:#531dab"></div>
+          <div class="group-folder-body">
+            <div class="group-folder-icon" style="background:#531dab"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
+            <div class="group-folder-name">糖尿病管理</div>
+            <div class="group-folder-meta">浙大一院 · 内分泌科 · 慢病随访</div>
+            <div class="group-folder-footer">
+              <div class="group-folder-count"><b>2</b> 条推送规则</div>
+              <div class="group-folder-actions">
+                <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+                <button class="gf-act danger" onclick="event.stopPropagation()">删除</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- 新建卡片 -->
+        <div class="add-group-card" onclick="openGroupModal()">
+          <div class="add-icon">+</div>
+          <span>新建宣教组</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ 组详情页（规则列表） ══ -->
+    <div id="pageRules" style="display:none">
+      <!-- AI 自然语言输入条 -->
+      <div class="ai-bar">
+        <div class="ai-bar-hd">
+          <span class="ai-badge">AI</span>
+          <span style="font-size:13px;font-weight:500;color:#333">用自然语言描述规则，自动生成触发配置</span>
+          <span class="ai-bar-tip">—— 描述触发时机、条件和推送内容，AI 帮你解析</span>
+        </div>
+        <div class="ai-input-row">
+          <textarea class="ai-textarea" id="aiInput" placeholder="例：患者挂号成功且科室是消化内科时，立即推送幽门螺杆菌检测前注意事项，通过微信发送…"></textarea>
+          <button class="btn-ai" id="aiBtn" onclick="runAI()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            解析规则
+          </button>
+        </div>
+        <div class="ai-examples">
+          <span style="font-size:11px;color:#aaa">快速示例：</span>
+          <span class="ai-eg" onclick="fillEg(this)">患者挂号成功且科室是消化内科，立即推送检查须知</span>
+          <span class="ai-eg" onclick="fillEg(this)">检查结果为阳性时，延迟30分钟通过微信推送用药指导</span>
+          <span class="ai-eg" onclick="fillEg(this)">出院后24小时推送康复指南，72小时再推一次复查提醒</span>
+          <span class="ai-eg" onclick="fillEg(this)">年龄大于65岁的患者标签包含高血压，每周一推送慢病周报</span>
+        </div>
+      </div>
+
+      <!-- AI 解析结果 -->
+      <div class="ai-result" id="aiResult">
+        <div class="ai-result-hd">
+          <div class="ai-result-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#52c41a" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            解析完成，请确认以下规则配置
+          </div>
+          <div class="ai-result-actions">
+            <button class="btn-edit-rule" onclick="editParsedRule()">调整后创建</button>
+            <button class="btn-confirm-rule" onclick="confirmParsedRule()">直接创建</button>
+          </div>
+        </div>
+        <div class="rule-preview-grid" id="rulePreviewGrid"></div>
+      </div>
+
+      <!-- 筛选栏 -->
+      <div class="filter-card">
+        <div class="search-wrap">
+          <input type="text" id="ruleSearchInput" placeholder="搜索规则名称…" onkeyup="if(event.key === 'Enter') searchRules()">
+          <button class="btn-search" onclick="searchRules()">搜索</button>
+        </div>
+        <select class="filter-sel" id="ruleStatusFilter" onchange="filterRules()"><option value="">启用状态</option><option value="on">已启用</option><option value="off">已停用</option><option value="draft">草稿</option></select>
+        <button class="btn-primary ml-auto" onclick="openRuleModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          新增推送规则
+        </button>
+      </div>
+
+      <!-- 规则表格 -->
+      <div class="table-card">
+        <table>
+          <thead><tr><th>规则名称</th><th>推送内容</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="ruleTableBody"></tbody>
+        </table>
+        <div class="pagination"><span id="ruleCount">共 0 条</span><button>上一页</button><button class="active">1</button><button>下一页</button></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── 新建宣教组 Modal ── -->
+<div class="modal-overlay" id="groupModalOverlay">
+  <div class="modal" style="width:520px">
+    <div class="modal-hd">
+      <span class="modal-title">新建宣教组</span>
+      <button class="modal-close" onclick="closeGroupModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group"><label>组名称<span class="req">*</span></label><input class="form-inp" type="text" id="gName" placeholder="如：肠镜检查宣教"></div>
+        <div class="form-group"><label>所属医院<span class="req">*</span></label><select class="form-sel" id="gHospital"><option value="">请选择医院</option><option>衢州人民医院</option><option>浙大一院</option><option>杭州市一医院</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>所属科室</label><select class="form-sel" id="gDept"><option value="">请选择科室（选填）</option><option>消化内科</option><option>心血管内科</option><option>内分泌科</option><option>骨科</option></select></div>
+      </div>
+      <div class="form-group">
+        <label>备注说明</label>
+        <input class="form-inp" type="text" id="gDesc" placeholder="描述该组的宣教场景（选填）">
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn-fc" onclick="closeGroupModal()">取消</button>
+      <button class="btn-fs" onclick="confirmGroup()">创建宣教组</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── 新增推送规则 Modal ── -->
+<div class="modal-overlay" id="ruleModalOverlay">
+  <div class="modal" style="width:900px;min-height:700px;max-height:90vh;">
+    <div class="modal-hd">
+      <span class="modal-title" id="ruleModalTitle">新增推送规则</span>
+      <button class="modal-close" onclick="closeRuleModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="sec-hd"><div class="sec-hd-l">基本信息</div></div>
+      <div class="form-row">
+        <div class="form-group"><label>规则名称<span class="req">*</span></label><input class="form-inp" type="text" id="rName" placeholder="请输入规则名称"></div>
+        <div class="form-group"><label>规则描述</label><input class="form-inp" type="text" id="rDesc" placeholder="简短描述（选填）"></div>
+        <div class="form-group" style="display:flex;align-items:flex-end;">
+          <button class="btn-sm" onclick="saveAsTemplate()" style="background:#52c41a;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            存为快捷模板
+          </button>
+        </div>
+      </div>
+
+      <div class="sec-hd" style="margin-top:20px;">
+        <div class="sec-hd-l">常用规则</div>
+      </div>
+      <div class="trig-panel show" id="panel-ev">
+        <div class="ev-group" style="margin-bottom:10px;"><div class="ev-grid" id="userTemplatesContainer" style="grid-template-columns:repeat(4,1fr);gap:8px;">
+          <div style="font-size:12px;color:#999;padding:10px;text-align:center;">暂无自定义模板，编辑规则后点击"存为快捷模板"</div>
+        </div></div>
+      </div>
+
+    <div class="sec-hd" style="margin-top:20px"><div class="sec-hd-l">绑定推送内容<span class="req">*</span></div></div>
+    <div class="content-mode-switch">
+      <div class="cm-btn active" onclick="switchCM(this,'single')"><div>单条内容</div><div class="cm-btn-desc">可选择多条内容并编辑组合标题</div></div>
+    </div>
+    <div class="cm-panel show" id="cm-single">
+      <div class="bundle-name-row" id="bundleNameRow" style="margin-bottom:12px;display:none;"><label>组合标题<span class="req">*</span></label><input class="bundle-name-inp" type="text" id="bundleNameInp" placeholder="如：幽门螺杆菌检查指南"></div>
+
+      <div class="picker-wrap">
+        <div class="picker-toolbar">
+          <div class="pk-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="pkSearchS" placeholder="搜索视频…" oninput="renderPicker('single')"></div>
+          <select class="pk-filter" id="pkDeptS" onchange="renderPicker('single')"><option value="">全部科室</option><option value="消化内科">消化内科</option><option value="心血管内科">心血管内科</option><option value="内分泌科">内分泌科</option></select>
+          <select class="pk-filter" id="pkCatS" onchange="renderPicker('single')"><option value="">全部分类</option><option value="幽门螺杆菌检查">幽门螺杆菌检查</option><option value="术前准备">术前准备</option><option value="用药指导">用药指导</option><option value="术后护理">术后护理</option><option value="复查随访">复查随访</option></select>
+          <div class="pk-total" id="pkTotalS">共14条</div>
+        </div>
+        <div class="picker-body">
+          <div class="pk-left" id="pkListS"></div>
+          <div class="pk-right"><div class="sel-hd"><span id="selCountS">已选0项</span><button class="sel-clear" onclick="clearPicker('single')">清空</button></div><div id="selListS"><div class="sel-empty">从左侧点击选择</div></div></div>
+        </div>
+        <div class="picker-footer"><div class="pk-footer-tip">已选 <b id="pkFootS">0</b> 项</div></div>
+      </div>
+    </div>
+
+    <div class="sec-hd" style="margin-top:20px"><div class="sec-hd-l">推送设置</div></div>
+    <div class="form-row" style="margin-bottom:0">
+      <div class="form-group"><label>保存方式</label><select class="form-sel"><option>保存为草稿</option><option>立即启用</option></select></div>
+    </div>
+  </div>
+  <div class="modal-ft">
+    <button class="btn-fc" onclick="closeRuleModal()">取消</button>
+
+    <button class="btn-fs" onclick="saveRule()">保存规则</button>
+  </div>
+</div>
+</div>
+
+<!-- ── 内容详情 Modal ── -->
+<div class="modal-overlay" id="contentDetailModalOverlay">
+  <div class="modal" style="width:700px;max-height:80vh;">
+    <div class="modal-hd">
+      <span class="modal-title" id="contentDetailTitle">推送内容详情</span>
+      <button class="modal-close" onclick="closeContentDetailModal()">×</button>
+    </div>
+    <div class="modal-body" id="contentDetailBody" style="max-height:60vh;overflow-y:auto;">
+    </div>
+    <div class="modal-ft">
+      <button class="btn-fc" onclick="closeContentDetailModal()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ════ DATA ════ */
+const CONTENTS=[
+  {id:1,name:'幽门螺杆菌检测前注意事项指南',cat:'幽门螺杆菌检查',dept:'消化内科'},
+  {id:2,name:'幽门螺旋杆菌采样规范',cat:'幽门螺杆菌检查',dept:'消化内科'},
+  {id:3,name:'幽门螺杆菌治疗期间注意事项',cat:'用药指导',dept:'消化内科'},
+  {id:4,name:'幽门螺杆菌治疗后复查指南',cat:'复查随访',dept:'消化内科'},
+  {id:5,name:'幽门螺杆菌四联疗法服药指导',cat:'用药指导',dept:'消化内科'},
+  {id:6,name:'幽门螺杆菌二联疗法服药指导',cat:'用药指导',dept:'消化内科'},
+  {id:7,name:'首次根除未成功？二次治疗攻略',cat:'复查随访',dept:'消化内科'},
+  {id:8,name:'肠镜检查前准备须知',cat:'术前准备',dept:'消化内科'},
+  {id:9,name:'泻药服用时间与剂量指南',cat:'术前准备',dept:'消化内科'},
+  {id:10,name:'肠镜术后饮食与护理',cat:'术后护理',dept:'消化内科'},
+  {id:11,name:'支架术后注意事项及康复指导',cat:'术后护理',dept:'心血管内科'},
+  {id:12,name:'血糖异常饮食干预指导',cat:'用药指导',dept:'内分泌科'},
+  {id:13,name:'糖尿病患者血糖监测教育',cat:'复查随访',dept:'内分泌科'},
+  {id:14,name:'胰岛素注射操作规范',cat:'用药指导',dept:'内分泌科'},
+];
+
+const RULES_BY_GROUP = {
+  '幽门螺杆菌全程管理':[
+    {name:'挂号成功-术前宣教',type:'ev',typeLabel:'事件触发',desc:'挂号成功 → 科室=消化内科',content:'幽门螺杆菌检测前注意事项指南',channels:'微信/短信',status:'on'},
+    {name:'检查阳性-用药指导',type:'cond',typeLabel:'条件触发',desc:'检查结果=阳性',content:'幽门螺杆菌四联疗法服药指导',channels:'微信/App',status:'on'},
+    {name:'出院后复查提醒',type:'time',typeLabel:'时间触发',desc:'出院后24h · 72h各一次',content:'出院康复全攻略（3集）',channels:'微信',status:'draft'},
+  ],
+  '肠镜检查宣教':[
+    {name:'预约成功-肠镜准备宣教',type:'ev',typeLabel:'事件触发',desc:'挂号成功 → 检查类型=肠镜',contents:['肠镜检查前准备须知','泻药服用时间与剂量指南','检查当日注意事项'],channels:'微信',status:'on'},
+    {name:'检查前1天-泻药指导',type:'time',typeLabel:'时间触发',desc:'检查日前1天 18:00 推送',content:'泻药服用时间与剂量指南',channels:'微信/短信',status:'on'},
+    {name:'检查完成-术后护理',type:'ev',typeLabel:'事件触发',desc:'检查完成事件',content:'肠镜术后饮食与护理',channels:'微信',status:'on'},
+    {name:'出院后复查提醒',type:'time',typeLabel:'时间触发',desc:'出院后7天推送',content:'肠镜复查指南',channels:'短信',status:'off'},
+  ],
+  '心血管慢病管理':[
+    {name:'高血压患者健康宣教',type:'cond',typeLabel:'条件触发',desc:'标签=高血压 且 年龄>40',content:'高血压饮食管理系列',channels:'微信',status:'on'},
+  ],
+  '糖尿病管理':[
+    {name:'血糖异常推送',type:'cond',typeLabel:'条件触发',desc:'血糖值>7.0 mmol/L',content:'血糖异常饮食干预指导',channels:'微信/App',status:'on'},
+    {name:'胰岛素用药宣教',type:'ev',typeLabel:'事件触发',desc:'开具胰岛素医嘱后',content:'胰岛素注射操作规范',channels:'微信',status:'draft'},
+  ]
+};
+
+/* ════ NAVIGATION ════ */
+let currentGroup = null;
+
+function enterGroup(name, meta, color, count){
+  currentGroup = name;
+  document.getElementById('pageGroups').style.display='none';
+  document.getElementById('pageRules').style.display='block';
+
+  document.getElementById('breadcrumb').innerHTML=`
+    <span class="bc-link" onclick="backToGroups()">内容推送配置</span>
+    <span class="bc-sep">›</span>
+    <span style="width:10px;height:10px;border-radius:50%;background:${color};display:inline-block;margin:0 4px"></span>
+    <span class="bc-cur">${name}</span>`;
+
+  renderRuleTable(name);
+}
+
+function backToGroups(){
+  currentGroup = null;
+  document.getElementById('pageGroups').style.display='block';
+  document.getElementById('pageRules').style.display='none';
+  document.getElementById('breadcrumb').innerHTML='<span class="bc-cur">内容推送配置</span>';
+  document.getElementById('aiResult').classList.remove('show');
+  document.getElementById('aiInput').value='';
+}
+
+function renderRuleTable(groupName){
+  const rules = RULES_BY_GROUP[groupName] || [];
+  document.getElementById('ruleCount').textContent=`共 ${rules.length} 条`;
+  const tbody = document.getElementById('ruleTableBody');
+  tbody.innerHTML='';
+  if(!rules.length){
+    tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:40px;color:#bbb;font-size:13px">暂无推送规则，点击「新增推送规则」或用 AI 自然语言快速创建</td></tr>';
+    return;
+  }
+  const typeClass={ev:'tag-ev',time:'tag-time',cond:'tag-cond'};
+  const statusMap={on:'<span class="badge badge-on">已启用</span>',off:'<span class="badge badge-off">已停用</span>',draft:'<span class="badge badge-draft">草稿</span>'};
+  rules.forEach(r=>{
+    const tr=document.createElement('tr');
+    const contents = r.contents || [r.content];
+    const contentDisplay = contents.length > 1 ? `${contents[0]} 等${contents.length}条` : contents[0];
+    tr.innerHTML=`
+      <td style="font-weight:500">${r.name}</td>
+      <td style="color:#1890ff;cursor:pointer;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${contents.join('\n')}" onclick="showContentDetail('${r.name}')">${contentDisplay}</td>
+      <td>${statusMap[r.status]||''}</td>
+      <td><div class="action-wrap">
+        <button class="btn-sm btn-prev" onclick="previewRule('${r.name}')">预览</button>
+        <button class="btn-sm btn-edit" onclick="openRuleModal('${r.name}')">编辑</button>
+        ${r.status==='off' || r.status==='draft'?`<button class="btn-sm btn-enable" onclick="toggleRuleStatus('${r.name}', 'on')">启用</button>`:`<button class="btn-sm btn-disable" onclick="toggleRuleStatus('${r.name}', 'off')">停用</button>`}
+        <button class="btn-sm btn-del" onclick="deleteRule('${r.name}')">删除</button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ════ AI 自然语言解析 ════ */
+function fillEg(el){ document.getElementById('aiInput').value=el.textContent; }
+
+async function runAI(){
+  const text = document.getElementById('aiInput').value.trim();
+  if(!text) return;
+  const btn = document.getElementById('aiBtn');
+  btn.disabled=true;
+  btn.innerHTML='<div class="spinner"></div> 解析中…';
+  document.getElementById('aiResult').classList.remove('show');
+
+  try{
+    const resp = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        messages:[{role:'user',content:`你是一个医疗宣教系统的规则解析器。用户用自然语言描述了一条推送规则，请将其解析为结构化配置。
+
+用户描述：${text}
+
+请严格只返回如下JSON，不要输出其他任何内容：
+{
+  "ruleName": "规则名称（10字以内）",
+  "triggerType": "事件触发 或 时间触发 或 条件触发",
+  "triggerEvent": "触发事件名称，如：挂号成功、检查结果出来、出院、手术完成等",
+  "conditions": "触发条件描述，如：科室=消化内科 且 检查类型=肠镜，没有条件则填无",
+  "delayMinutes": 0,
+  "contentSummary": "推送内容摘要",
+  "channels": ["微信","短信","App","邮件"]中选择，返回数组,
+  "timeNodes": "若是时间触发，描述时间节点，如：事件后24小时、事件后72小时，否则填无"
+}`}]
+      })
+    });
+    const data = await resp.json();
+    const raw = data.content?.[0]?.text||'{}';
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    showAIResult(parsed);
+  }catch(e){
+    alert('解析失败，请重试');
+  }finally{
+    btn.disabled=false;
+    btn.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> 解析规则';
+  }
+}
+
+let parsedRule = null;
+function showAIResult(r){
+  parsedRule = r;
+  const chTags = (r.channels||[]).map(c=>`<span class="rpi-tag" style="background:#e6f7ff;color:#1890ff">${c}</span>`).join(' ');
+  const grid = document.getElementById('rulePreviewGrid');
+  grid.innerHTML=`
+    <div class="rule-preview-item"><div class="rpi-label">规则名称</div><div class="rpi-val">${r.ruleName||'—'}</div></div>
+    <div class="rule-preview-item"><div class="rpi-label">触发类型</div><div class="rpi-val"><span class="rpi-tag" style="background:#e6f7ff;color:#1890ff">${r.triggerType||'—'}</span></div></div>
+    <div class="rule-preview-item"><div class="rpi-label">触发事件</div><div class="rpi-val">${r.triggerEvent||'—'}</div></div>
+    <div class="rule-preview-item"><div class="rpi-label">触发条件</div><div class="rpi-val">${r.conditions||'无'}</div></div>
+    <div class="rule-preview-item"><div class="rpi-label">延迟发送</div><div class="rpi-val">${r.delayMinutes>0?r.delayMinutes+'分钟后':'立即发送'}${r.timeNodes&&r.timeNodes!=='无'?' · '+r.timeNodes:''}</div></div>
+    <div class="rule-preview-item"><div class="rpi-label">推送渠道</div><div class="rpi-val">${chTags}</div></div>
+    <div class="rule-preview-item" style="grid-column:1/-1"><div class="rpi-label">推送内容</div><div class="rpi-val">${r.contentSummary||'—'}</div></div>`;
+  document.getElementById('aiResult').classList.add('show');
+}
+
+function confirmParsedRule(){
+  if(!parsedRule||!currentGroup) return;
+  const rules = RULES_BY_GROUP[currentGroup]||(RULES_BY_GROUP[currentGroup]=[]);
+  const typeMap={'事件触发':'ev','时间触发':'time','条件触发':'cond'};
+  rules.push({
+    name:parsedRule.ruleName,
+    type:typeMap[parsedRule.triggerType]||'ev',
+    typeLabel:parsedRule.triggerType,
+    desc:(parsedRule.triggerEvent||'')+(parsedRule.conditions&&parsedRule.conditions!=='无'?' → '+parsedRule.conditions:''),
+    content:parsedRule.contentSummary||'待绑定',
+    channels:(parsedRule.channels||[]).join('/'),
+    status:'draft'
+  });
+  renderRuleTable(currentGroup);
+  document.getElementById('aiResult').classList.remove('show');
+  document.getElementById('aiInput').value='';
+}
+
+function editParsedRule(){
+  if(!parsedRule) return;
+  document.getElementById('rName').value = parsedRule.ruleName||'';
+  openRuleModal();
+  document.getElementById('aiResult').classList.remove('show');
+}
+
+/* ════ GROUP MODAL ════ */
+const GCOLORS=['#c41d7f','#d46b08','#531dab','#237804','#185fa5','#cf1322','#08979c','#d48806'];
+let selColor=GCOLORS[0];
+
+function openGroupModal(){
+  selColor=GCOLORS[0];
+  ['gName','gDesc'].forEach(id=>document.getElementById(id).value='');
+  ['gHospital','gDept'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('groupModalOverlay').classList.add('show');
+}
+function closeGroupModal(){ document.getElementById('groupModalOverlay').classList.remove('show'); }
+
+function confirmGroup(){
+  const name=document.getElementById('gName').value.trim();
+  const hosp=document.getElementById('gHospital').value;
+  if(!name||!hosp){ if(!name) document.getElementById('gName').style.borderColor='#ff4d4f'; if(!hosp) document.getElementById('gHospital').style.borderColor='#ff4d4f'; return; }
+  const dept=document.getElementById('gDept').value;
+  const meta=[hosp,dept].filter(Boolean).join(' · ');
+
+  RULES_BY_GROUP[name]=[];
+
+  const grid=document.getElementById('groupGrid');
+  const addCard=grid.querySelector('.add-group-card');
+  const card=document.createElement('div');
+  card.className='group-folder';
+  card.onclick=()=>enterGroup(name,meta,selColor,0);
+  card.innerHTML=`
+    <div class="group-folder-top" style="background:${selColor}"></div>
+    <div class="group-folder-body">
+      <div class="group-folder-icon" style="background:${selColor}"><svg viewBox="0 0 24 24" fill="#fff"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
+      <div class="group-folder-name">${name}</div>
+      <div class="group-folder-meta">${meta}</div>
+      <div class="group-folder-footer">
+        <div class="group-folder-count"><b>0</b> 条推送规则</div>
+        <div class="group-folder-actions">
+          <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+          <button class="gf-act danger" onclick="event.stopPropagation();this.closest('.group-folder').remove()">删除</button>
+        </div>
+      </div>
+    </div>`;
+  grid.insertBefore(card, addCard);
+  closeGroupModal();
+}
+
+/* ════ RULE MODAL ════ */
+function openRuleModal(){
+  advConds=[]; evConds=[];
+  // 只在容器存在时渲染条件列表
+  if(document.getElementById('advCondContainer')) renderAdvConds();
+  if(document.getElementById('evCondContainer')) renderEvConds();
+  renderPicker('single'); renderSelPanel('single');
+  // 渲染用户自定义模板
+  renderUserTemplates();
+  document.getElementById('ruleModalOverlay').classList.add('show');
+}
+function closeRuleModal(){ document.getElementById('ruleModalOverlay').classList.remove('show'); }
+
+/* ════ TRIGGER TABS ════ */
+function switchTrigTab(el,key){
+  document.querySelectorAll('.trig-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.trig-panel').forEach(p=>p.classList.remove('show'));
+  el.classList.add('active');
+  document.getElementById('panel-'+key).classList.add('show');
+}
+// 存储规则配置的对象，保存时会提交给后端
+let ruleConfig = {
+  triggerType: 'ev',  // 触发类型：ev事件/time时间/cond条件
+  triggerEvent: '',   // 触发事件名称
+  triggerConditions: [], // 触发条件
+  timeConfig: {},     // 时间触发配置
+  condConfig: {}      // 条件触发配置
+};
+
+function selectEv(el){
+  // 移除同组其他选中状态
+  el.closest('.ev-grid').querySelectorAll('.ev-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  
+  // 获取选中的事件名称
+  const eventName = el.querySelector('.ev-name').textContent;
+  const eventDesc = el.querySelector('.ev-desc').textContent;
+  
+  // 更新规则配置
+  ruleConfig.triggerType = 'ev';
+  ruleConfig.triggerEvent = eventName;
+  ruleConfig.triggerEventDesc = eventDesc;
+  
+  console.log('规则配置已更新:', ruleConfig);
+}
+
+// 存储用户自定义模板
+let userTemplates = JSON.parse(localStorage.getItem('ruleTemplates') || '[]');
+
+// 快捷填充规则模板 - 点击场景卡片时自动填充规则名称和描述
+function fillRuleTemplate(ruleName, ruleDesc){
+  // 填充规则名称
+  const nameInput = document.getElementById('rName');
+  if(nameInput){
+    nameInput.value = ruleName;
+    // 添加视觉反馈
+    nameInput.style.background = '#f6ffed';
+    setTimeout(() => {
+      nameInput.style.background = '';
+    }, 500);
+  }
+  
+  // 填充规则描述
+  const descInput = document.getElementById('rDesc');
+  if(descInput){
+    descInput.value = ruleDesc;
+    descInput.style.background = '#f6ffed';
+    setTimeout(() => {
+      descInput.style.background = '';
+    }, 500);
+  }
+  
+  console.log('已填充规则模板:', {ruleName, ruleDesc});
+}
+
+// 保存当前规则为快捷模板
+function saveAsTemplate(){
+  const ruleName = document.getElementById('rName')?.value?.trim();
+  const ruleDesc = document.getElementById('rDesc')?.value?.trim();
+  
+  if(!ruleName){
+    alert('请先填写规则名称');
+    document.getElementById('rName')?.focus();
+    return;
+  }
+  
+  // 检查是否已存在
+  const exists = userTemplates.some(t => t.name === ruleName);
+  if(exists){
+    if(!confirm('已存在同名模板，是否覆盖？')){
+      return;
+    }
+    // 移除旧的
+    userTemplates = userTemplates.filter(t => t.name !== ruleName);
+  }
+  
+  // 添加新模板 - 名称和描述合并为一条
+  const template = {
+    id: Date.now(),
+    name: ruleName,
+    desc: ruleDesc || '',
+    fullText: ruleName + (ruleDesc ? ' - ' + ruleDesc : ''), // 合并显示文本
+    createTime: new Date().toLocaleString()
+  };
+  
+  userTemplates.unshift(template); // 添加到开头
+  
+  // 最多保存20个模板
+  if(userTemplates.length > 20){
+    userTemplates = userTemplates.slice(0, 20);
+  }
+  
+  // 保存到本地存储
+  localStorage.setItem('ruleTemplates', JSON.stringify(userTemplates));
+  
+  // 刷新模板显示
+  renderUserTemplates();
+  
+  alert('模板保存成功！');
+  console.log('已保存模板:', template);
+}
+
+// 删除用户模板
+function deleteTemplate(id, event){
+  event.stopPropagation();
+  if(confirm('确定删除此模板？')){
+    userTemplates = userTemplates.filter(t => t.id !== id);
+    localStorage.setItem('ruleTemplates', JSON.stringify(userTemplates));
+    renderUserTemplates();
+  }
+}
+
+// 渲染用户自定义模板
+function renderUserTemplates(){
+  const container = document.getElementById('userTemplatesContainer');
+  if(!container) return;
+  
+  if(userTemplates.length === 0){
+    container.innerHTML = '<div style="font-size:12px;color:#999;padding:10px;text-align:center;">暂无自定义模板，编辑规则后点击"存为快捷模板"</div>';
+    return;
+  }
+  
+  const html = userTemplates.map(t => `
+    <div class="ev-card" onclick="fillRuleTemplate('${t.name.replace(/'/g, "\\'")}', '${t.desc.replace(/'/g, "\\'")}')" style="padding:8px 10px;position:relative;" title="${t.fullText.replace(/'/g, "\\'")}">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div class="ev-icon-sm" style="font-size:16px;margin:0;">📌</div>
+        <div class="ev-name" style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;">${t.fullText}</div>
+      </div>
+      <button onclick="deleteTemplate(${t.id}, event)" style="position:absolute;top:2px;right:2px;border:none;background:none;cursor:pointer;color:#ff4d4f;font-size:12px;padding:2px 4px;line-height:1;">×</button>
+    </div>
+  `).join('');
+  
+  container.innerHTML = html;
+}
+
+// 打开快速规则创建弹窗
+function openQuickRuleModal(eventName, eventDesc){
+  // 创建弹窗HTML
+  const modalHtml = `
+    <div class="modal-overlay show" id="quickRuleModal">
+      <div class="modal" style="width:600px;">
+        <div class="modal-hd">
+          <span class="modal-title">快速创建规则</span>
+          <button class="modal-close" onclick="closeQuickRuleModal()">×</button>
+        </div>
+        <div class="modal-body">
+          <!-- 触发事件预览 -->
+          <div style="background:#f6ffed;border:1px solid #b7eb8f;border-radius:8px;padding:12px;margin-bottom:16px;">
+            <div style="font-size:12px;color:#52c41a;margin-bottom:4px;">已选触发事件</div>
+            <div style="font-weight:500;color:#262626;">${eventName}</div>
+            <div style="font-size:12px;color:#888;">${eventDesc}</div>
+          </div>
+          
+          <!-- 规则名称 -->
+          <div class="form-group" style="margin-bottom:16px;">
+            <label>规则名称 <span class="req">*</span></label>
+            <input type="text" class="form-inp" id="quickRuleName" placeholder="如：${eventName}自动推送" value="${eventName}自动推送">
+          </div>
+          
+          <!-- 选择推送内容 -->
+          <div class="form-group" style="margin-bottom:0;">
+            <label>推送内容 <span class="req">*</span></label>
+            <div class="picker-wrap" style="margin-top:8px;">
+              <div class="picker-toolbar">
+                <div class="pk-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" id="quickPkSearch" placeholder="搜索内容…" oninput="renderQuickPicker()"></div>
+                <select class="pk-filter" id="quickPkCat" onchange="renderQuickPicker()"><option value="">全部分类</option><option value="幽门螺杆菌检查">幽门螺杆菌检查</option><option value="术前准备">术前准备</option><option value="用药指导">用药指导</option><option value="术后护理">术后护理</option><option value="复查随访">复查随访</option></select>
+                <div class="pk-total" id="quickPkTotal">共14条</div>
+              </div>
+              <div class="picker-body" style="height:200px;">
+                <div class="pk-left" id="quickPkList"></div>
+                <div class="pk-right"><div class="sel-hd"><span id="quickSelCount">已选0项</span><button class="sel-clear" onclick="clearQuickPicker()">清空</button></div><div id="quickSelList"><div class="sel-empty">从左侧点击选择</div></div></div>
+              </div>
+              <div class="picker-footer"><div class="pk-footer-tip">已选 <b id="quickPkFoot">0</b> 项</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-ft">
+          <button class="btn-fc" onclick="closeQuickRuleModal()">取消</button>
+          <button class="btn-fs" onclick="saveQuickRule('${eventName}', '${eventDesc}')">保存并启用</button>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  // 添加到页面
+  const div = document.createElement('div');
+  div.innerHTML = modalHtml;
+  document.body.appendChild(div.firstElementChild);
+  
+  // 初始化选择器
+  window.quickSelected = new Set();
+  renderQuickPicker();
+}
+
+// 关闭快速规则弹窗
+function closeQuickRuleModal(){
+  const modal = document.getElementById('quickRuleModal');
+  if(modal){
+    modal.remove();
+    window.quickSelected = null;
+  }
+}
+
+// 渲染快速选择器
+function renderQuickPicker(){
+  const q = (document.getElementById('quickPkSearch') || {value:''}).value.trim().toLowerCase();
+  const cat = (document.getElementById('quickPkCat') || {value:''}).value;
+  const items = CONTENTS.filter(c => (!q || c.name.toLowerCase().includes(q)) && (!cat || c.cat === cat));
+  
+  document.getElementById('quickPkTotal').textContent = `共${items.length}条`;
+  
+  const list = document.getElementById('quickPkList');
+  list.innerHTML = '';
+  
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'pk-item' + (window.quickSelected.has(item.id) ? ' checked' : '');
+    div.innerHTML = `<div class="pk-cb"></div><div class="pk-info"><div class="pk-name">${item.name}</div><div class="pk-meta"><span class="pk-cat">${item.cat}</span></div></div>`;
+    div.onclick = () => {
+      if(window.quickSelected.has(item.id)){
+        window.quickSelected.delete(item.id);
+      } else {
+        window.quickSelected.add(item.id);
+      }
+      renderQuickPicker();
+      renderQuickSelPanel();
+    };
+    list.appendChild(div);
+  });
+}
+
+// 渲染快速选择面板
+function renderQuickSelPanel(){
+  const selItems = CONTENTS.filter(c => window.quickSelected.has(c.id));
+  document.getElementById('quickSelCount').textContent = `已选${selItems.length}项`;
+  document.getElementById('quickPkFoot').textContent = selItems.length;
+  
+  const panel = document.getElementById('quickSelList');
+  panel.innerHTML = '';
+  
+  if(!selItems.length){
+    panel.innerHTML = '<div class="sel-empty">从左侧点击选择</div>';
+    return;
+  }
+  
+  selItems.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'sel-item';
+    div.innerHTML = `<div class="sel-name">${item.name}</div><button class="sel-del" onclick="window.quickSelected.delete(${item.id});renderQuickPicker();renderQuickSelPanel();">×</button>`;
+    panel.appendChild(div);
+  });
+}
+
+// 清空快速选择
+function clearQuickPicker(){
+  window.quickSelected.clear();
+  renderQuickPicker();
+  renderQuickSelPanel();
+}
+
+// 保存快速规则
+function saveQuickRule(eventName, eventDesc){
+  const ruleName = document.getElementById('quickRuleName')?.value?.trim();
+  
+  if(!ruleName){
+    alert('请输入规则名称');
+    document.getElementById('quickRuleName')?.focus();
+    return;
+  }
+  
+  if(window.quickSelected.size === 0){
+    alert('请至少选择一条推送内容');
+    return;
+  }
+  
+  const selectedContents = CONTENTS.filter(c => window.quickSelected.has(c.id)).map(c => c.name);
+  
+  const config = {
+    ruleName: ruleName,
+    ruleDesc: '',
+    triggerType: 'ev',
+    triggerConfig: {
+      eventName: eventName,
+      eventDesc: eventDesc
+    },
+    contents: selectedContents,
+    saveMode: '立即启用',
+    status: 'on',
+    createTime: new Date().toISOString()
+  };
+  
+  console.log('快速规则配置:', JSON.stringify(config, null, 2));
+  
+  // TODO: 发送到后端
+  // fetch('/api/rules/quick', {
+  //   method: 'POST',
+  //   headers: {'Content-Type': 'application/json'},
+  //   body: JSON.stringify(config)
+  // });
+  
+  // 添加到本地规则列表
+  if(!RULES_BY_GROUP[currentGroup]){
+    RULES_BY_GROUP[currentGroup] = [];
+  }
+  RULES_BY_GROUP[currentGroup].push({
+    name: ruleName,
+    trigger: eventName,
+    contents: selectedContents,
+    status: 'on',
+    updateTime: '刚刚'
+  });
+  
+  renderRuleTable(currentGroup);
+  closeQuickRuleModal();
+  alert('规则创建成功并已启用！');
+}
+
+// 获取当前完整的规则配置（保存时调用）
+function getRuleConfig(){
+  // 获取基本信息
+  const ruleName = document.getElementById('rName')?.value?.trim() || '';
+  const ruleDesc = document.getElementById('rDesc')?.value?.trim() || '';
+  
+  // 获取触发方式
+  const activeTab = document.querySelector('.trig-tab.active');
+  const triggerType = activeTab ? activeTab.getAttribute('onclick').match(/'(\w+)'/)?.[1] : 'ev';
+  
+  // 根据触发类型获取详细配置
+  let triggerConfig = {};
+  if(triggerType === 'ev'){
+    // 事件触发配置
+    const activeEvCard = document.querySelector('#panel-ev .ev-card.active');
+    if(activeEvCard){
+      triggerConfig.eventName = activeEvCard.querySelector('.ev-name').textContent;
+      triggerConfig.eventDesc = activeEvCard.querySelector('.ev-desc').textContent;
+    }
+    // 附加条件
+    triggerConfig.conditions = evConds;
+  } else if(triggerType === 'time'){
+    // 时间触发配置
+    const baseEvent = document.querySelector('#panel-time select')?.value || '';
+    const timeNodes = [];
+    document.querySelectorAll('#relTimeList > div').forEach(div => {
+      const inputs = div.querySelectorAll('input, select');
+      if(inputs.length >= 3){
+        timeNodes.push({
+          offset: inputs[0].value,
+          unit: inputs[1].value,
+          direction: inputs[2]?.textContent || '之后'
+        });
+      }
+    });
+    triggerConfig.baseEvent = baseEvent;
+    triggerConfig.timeNodes = timeNodes;
+  } else if(triggerType === 'cond'){
+    // 条件触发配置
+    const logicBtn = document.querySelector('#panel-cond .logic-btn.active');
+    triggerConfig.logic = logicBtn ? logicBtn.textContent : 'AND';
+    triggerConfig.conditions = advConds;
+  }
+  
+  // 获取推送内容配置
+  const selectedContents = [];
+  if(ruleConfig.selectedContents){
+    selectedContents.push(...ruleConfig.selectedContents);
+  }
+  
+  // 获取保存方式
+  const saveMode = document.querySelector('.modal-body .form-sel')?.value || '保存为草稿';
+  
+  // 组装完整配置
+  const fullConfig = {
+    ruleName: ruleName,
+    ruleDesc: ruleDesc,
+    triggerType: triggerType,
+    triggerConfig: triggerConfig,
+    contents: selectedContents,
+    saveMode: saveMode,
+    status: saveMode === '立即启用' ? 'on' : 'draft'
+  };
+  
+  return fullConfig;
+}
+
+// 保存规则时调用此函数
+function saveRule(){
+  const config = getRuleConfig();
+  
+  // 验证必填项
+  if(!config.ruleName){
+    alert('请输入规则名称');
+    document.getElementById('rName')?.focus();
+    return false;
+  }
+  
+  if(config.triggerType === 'ev' && !config.triggerConfig.eventName){
+    alert('请选择触发事件');
+    return false;
+  }
+  
+  // 验证组合标题（当已选项>=2时）
+  const selectedCount = selectedS.size;
+  if(selectedCount >= 2){
+    const bundleName = document.getElementById('bundleNameInp')?.value?.trim();
+    if(!bundleName){
+      alert('请填写组合标题');
+      document.getElementById('bundleNameInp')?.focus();
+      return false;
+    }
+    config.bundleName = bundleName;
+  }
+  
+  console.log('准备提交给后端的规则配置:', JSON.stringify(config, null, 2));
+  
+  // TODO: 这里发送请求给后端
+  // fetch('/api/rules', {
+  //   method: 'POST',
+  //   headers: {'Content-Type': 'application/json'},
+  //   body: JSON.stringify(config)
+  // });
+  
+  alert('规则配置已生成，请查看控制台输出');
+  return config;
+}
+function setLogic(btn){ btn.closest('.logic-bar').querySelectorAll('.logic-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+
+/* ════ TIME NODES ════ */
+function addRelTime(){
+  const div=document.createElement('div');
+  div.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px;background:#fff;border:1px solid #e8e8e8;border-radius:6px;padding:8px 12px';
+  div.innerHTML=`<select style="border:1px solid #d9d9d9;border-radius:5px;padding:6px 20px 6px 10px;font-size:12px;outline:none;appearance:none;background:#fff url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%279%27 height=%275%27%3E%3Cpath d=%27M0 0l4.5 5L9 0z%27 fill=%27%23bbb%27/%3E%3C/svg%3E') no-repeat right 8px center;cursor:pointer"><option>之前</option><option selected>之后</option></select><input type="number" value="24" min="0" style="border:1px solid #d9d9d9;border-radius:5px;padding:6px 10px;font-size:12px;width:70px;outline:none"><select style="border:1px solid #d9d9d9;border-radius:5px;padding:6px 20px 6px 10px;font-size:12px;outline:none;appearance:none;background:#fff url('data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%279%27 height=%275%27%3E%3Cpath d=%27M0 0l4.5 5L9 0z%27 fill=%27%23bbb%27/%3E%3C/svg%3E') no-repeat right 8px center;cursor:pointer"><option>分钟</option><option selected>小时</option><option>天</option></select><span style="font-size:12px;color:#555">推送</span><button style="margin-left:auto;border:none;background:none;cursor:pointer;color:#ccc;font-size:16px" onclick="this.closest('div').remove()">×</button>`;
+  document.getElementById('relTimeList').appendChild(div);
+}
+
+/* ════ CONDITION BUILDER ════ */
+const ADV_FIELDS=[
+  {k:'tag',label:'用户标签',type:'text'},
+  {k:'age',label:'患者年龄',type:'number',unit:'岁'},
+  {k:'test',label:'检查项目',type:'enum',vals:['幽门螺杆菌','血糖','血脂','肝功能','肾功能','甲状腺功能']},
+  {k:'flag',label:'结果标记',type:'enum',vals:['阳性','阴性','偏高','偏低','危急值']},
+  {k:'val',label:'结果数值',type:'number',unit:''},
+  {k:'dept',label:'科室',type:'enum',vals:['消化内科','心血管内科','内分泌科','骨科']},
+];
+const ADV_OPS={enum:['等于','不等于','属于（多选）'],number:['等于','大于','大于等于','小于','小于等于','介于'],text:['包含','不包含','等于']};
+let advConds=[],evConds=[];
+
+function addAdvCond(){ if(advConds.length>=8)return; advConds.push({field:'',op:'',values:[],numA:'',numB:'',textVal:''}); renderAdvConds(); }
+function addEvCond(){ if(evConds.length>=8)return; evConds.push({field:'',op:'',values:[],numA:'',numB:'',textVal:''}); renderEvConds(); }
+function removeAdvCond(i){ advConds.splice(i,1); renderAdvConds(); }
+function removeEvCond(i){ evConds.splice(i,1); renderEvConds(); }
+function renderAdvConds(){ renderCondList('advCondContainer',advConds,ADV_FIELDS,removeAdvCond); }
+function renderEvConds(){ renderCondList('evCondContainer',evConds,ADV_FIELDS,removeEvCond); }
+
+function renderCondList(cid,conds,fields,removeFn){
+  const c=document.getElementById(cid);
+  if(!c) return; // 如果容器不存在则直接返回
+  c.innerHTML='';
+  conds.forEach((cond,i)=>{
+    const fDef=fields.find(f=>f.k===cond.field);
+    const row=document.createElement('div'); row.className='cond-row-item';
+    const idx=document.createElement('div'); idx.className='cond-idx'; idx.textContent=i+1;
+    const fSel=document.createElement('select'); fSel.className='cond-sel cond-field-w';
+    fSel.innerHTML='<option value="">请选择字段</option>'+fields.map(f=>`<option value="${f.k}"${cond.field===f.k?' selected':''}>${f.label}</option>`).join('');
+    fSel.onchange=()=>{ conds[i]={field:fSel.value,op:'',values:[],numA:'',numB:'',textVal:''}; cid==='advCondContainer'?renderAdvConds():renderEvConds(); };
+    const ops=fDef?(ADV_OPS[fDef.type]||ADV_OPS.text):[];
+    const opSel=document.createElement('select'); opSel.className='cond-sel cond-op-w'; opSel.disabled=!fDef;
+    opSel.innerHTML='<option value="">操作符</option>'+ops.map(o=>`<option${cond.op===o?' selected':''}>${o}</option>`).join('');
+    opSel.onchange=()=>{ conds[i].op=opSel.value; conds[i].values=[]; conds[i].numA=''; conds[i].numB=''; cid==='advCondContainer'?renderAdvConds():renderEvConds(); };
+    const valWrap=document.createElement('div'); valWrap.className='cond-val-wrap';
+    if(fDef&&fDef.type==='enum') buildEnumDD(valWrap,i,fDef,cond,cid);
+    else if(fDef&&fDef.type==='number'){
+      if(cond.op==='介于'){ const w=document.createElement('div'); w.className='range-wrap'; w.innerHTML=`<input class="range-inp" type="number" placeholder="最小值"><span class="num-unit">～</span><input class="range-inp" type="number" placeholder="最大值"><span class="num-unit">${fDef.unit||''}</span>`; valWrap.appendChild(w); }
+      else { const w=document.createElement('div'); w.className='num-wrap'; w.innerHTML=`<input class="num-inp" type="number" placeholder="数值"><span class="num-unit">${fDef.unit||''}</span>`; valWrap.appendChild(w); }
+    } else if(fDef&&fDef.type==='text'){ const inp=document.createElement('input'); inp.className='text-inp'; inp.placeholder='关键词'; valWrap.appendChild(inp); }
+    else { const d=document.createElement('div'); d.className='inp-disabled'; d.textContent='请先选择字段'; valWrap.appendChild(d); }
+    const del=document.createElement('button'); del.className='cond-del'; del.innerHTML='&times;'; del.onclick=()=>removeFn(i);
+    row.append(idx,fSel,opSel,valWrap,del); c.appendChild(row);
+  });
+}
+
+function buildEnumDD(wrap,i,fDef,cond,cid){
+  const isMulti=cond.op==='属于（多选）';
+  const display=document.createElement('div'); display.className='val-display';
+  const dd=document.createElement('div'); dd.className='val-dd';
+  const renderTags=()=>{ display.innerHTML=''; if(!cond.values.length){ const ph=document.createElement('span'); ph.className='val-ph'; ph.textContent=isMulti?'选择（可多选）…':'点击选择…'; display.appendChild(ph); return; } cond.values.forEach(v=>{ const tag=document.createElement('span'); tag.className='val-tag'; tag.appendChild(document.createTextNode(v)); const x=document.createElement('span'); x.className='val-tag-x'; x.textContent='✕'; x.onclick=e=>{ e.stopPropagation(); cond.values=cond.values.filter(u=>u!==v); renderTags(); ri(); }; tag.appendChild(x); display.appendChild(tag); }); };
+  const sb=document.createElement('div'); sb.className='val-dd-sb'; const si=document.createElement('input'); si.placeholder='搜索…'; si.onclick=e=>e.stopPropagation(); sb.innerHTML='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>'; sb.appendChild(si);
+  const list=document.createElement('div'); list.className='val-dd-list';
+  const ri=()=>{ list.innerHTML=''; (fDef.vals||[]).filter(v=>!si.value||v.includes(si.value)).forEach(v=>{ const item=document.createElement('div'); item.className='dd-opt'+(cond.values.includes(v)?' sel':''); const cb=document.createElement('div'); cb.className='dd-cb'; item.append(cb,document.createTextNode(v)); item.onclick=e=>{ e.stopPropagation(); isMulti?(cond.values.includes(v)?cond.values=cond.values.filter(u=>u!==v):cond.values.push(v)):(cond.values=[v],closeAllDDs()); renderTags(); ri(); }; list.appendChild(item); }); };
+  si.oninput=ri; ri(); dd.append(sb,list); wrap.append(display,dd); renderTags();
+  display.onclick=()=>{ const o=dd.classList.contains('show'); closeAllDDs(); if(!o){ dd.classList.add('show'); display.classList.add('open'); } };
+}
+function closeAllDDs(){ document.querySelectorAll('.val-dd').forEach(d=>d.classList.remove('show')); document.querySelectorAll('.val-display').forEach(d=>d.classList.remove('open')); }
+
+/* ════ PICKER ════ */
+const selectedS=new Set(), selectedB=new Set();
+function renderPicker(mode){
+  const s=mode==='single',suf=s?'S':'B';
+  const q=(document.getElementById('pkSearch'+suf)||{value:''}).value.trim().toLowerCase();
+  const cat=(document.getElementById('pkCat'+suf)||{value:''}).value;
+  const dept=s?(document.getElementById('pkDept'+suf)||{value:''}).value:'';
+  const items=CONTENTS.filter(c=>(!q||c.name.toLowerCase().includes(q))&&(!cat||c.cat===cat)&&(!dept||c.dept===dept));
+  document.getElementById('pkTotal'+suf).textContent=`共${items.length}条`;
+  const sel=s?selectedS:selectedB;
+  const list=document.getElementById('pkList'+suf); list.innerHTML='';
+  items.forEach(item=>{ const div=document.createElement('div'); div.className='pk-item'+(sel.has(item.id)?' checked':''); div.innerHTML=`<div class="pk-cb"></div><div class="pk-info"><div class="pk-name">${item.name}</div><div class="pk-meta"><span class="pk-cat">${item.cat}</span>${item.dept}</div></div>`; div.onclick=()=>{ sel.has(item.id)?sel.delete(item.id):sel.add(item.id); renderPicker(mode); renderSelPanel(mode); }; list.appendChild(div); });
+}
+function renderSelPanel(mode){
+  const s=mode==='single',suf=s?'S':'B';
+  const sel=s?selectedS:selectedB;
+  const selItems=CONTENTS.filter(c=>sel.has(c.id));
+  document.getElementById('selCount'+suf).textContent=`已选${selItems.length}项`;
+  document.getElementById('pkFoot'+suf).textContent=selItems.length;
+  
+  // 控制组合标题显示/隐藏
+  const bundleRow = document.getElementById('bundleNameRow');
+  if(bundleRow && s){
+    if(selItems.length >= 2){
+      bundleRow.style.display = 'flex';
+    } else {
+      bundleRow.style.display = 'none';
+      document.getElementById('bundleNameInp').value = '';
+    }
+  }
+  
+  const panel=document.getElementById('selList'+suf); panel.innerHTML='';
+  if(!selItems.length){ panel.innerHTML=`<div class="sel-empty">${s?'从左侧点击选择':'勾选后按顺序排列'}</div>`; return; }
+  selItems.forEach((item,idx)=>{ const div=document.createElement('div'); div.className='sel-item'; const ord=s?'':` <div class="sel-order">${idx+1}</div>`; div.innerHTML=`${ord}<div class="sel-name">${item.name}</div><input type="text" class="form-inp option-edit" placeholder="选项文本" value="${item.name}" style="flex:1;margin:0 8px;font-size:12px;width:200px;"><button class="sel-del" onclick="(${s?'selectedS':'selectedB'}).delete(${item.id});renderPicker('${mode}');renderSelPanel('${mode}');">×</button>`; panel.appendChild(div); });
+}
+
+
+function clearPicker(mode){ (mode==='single'?selectedS:selectedB).clear(); renderPicker(mode); renderSelPanel(mode); }
+function switchCM(el,key){ document.querySelectorAll('.cm-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+
+function toggleTriggerSection(){
+  const section = document.getElementById('triggerSection');
+  const icon = document.getElementById('triggerToggleIcon');
+  if(section.style.maxHeight){
+    section.style.maxHeight = null;
+    section.style.opacity = '0';
+    setTimeout(() => {
+      section.style.display = 'none';
+    }, 300);
+    icon.style.transform = 'rotate(0deg)';
+  } else {
+    section.style.display = 'block';
+    setTimeout(() => {
+      section.style.maxHeight = section.scrollHeight + 'px';
+      section.style.opacity = '1';
+    }, 10);
+    icon.style.transform = 'rotate(180deg)';
+  }
+}
+
+function previewRule(ruleName){
+  const rules = RULES_BY_GROUP[currentGroup] || [];
+  const rule = rules.find(r => r.name === ruleName);
+  if(!rule) return;
+  
+  let statusText;
+  switch(rule.status){
+    case 'on':
+      statusText = '已启用';
+      break;
+    case 'off':
+      statusText = '已停用';
+      break;
+    case 'draft':
+      statusText = '草稿';
+      break;
+    default:
+      statusText = '未知';
+  }
+  
+  alert(`预览规则：${rule.name}\n\n推送内容：${rule.content}\n触发类型：${rule.typeLabel}\n状态：${statusText}`);
+}
+
+function toggleRuleStatus(ruleName, newStatus){
+  const rules = RULES_BY_GROUP[currentGroup] || [];
+  const rule = rules.find(r => r.name === ruleName);
+  if(!rule) return;
+  
+  rule.status = newStatus;
+  renderRuleTable(currentGroup);
+  alert(`规则「${ruleName}」已${newStatus === 'on' ? '启用' : '停用'}`);
+}
+
+function deleteRule(ruleName){
+  if(!confirm(`确定要删除规则「${ruleName}」吗？`)) return;
+  
+  const rules = RULES_BY_GROUP[currentGroup] || [];
+  const index = rules.findIndex(r => r.name === ruleName);
+  if(index === -1) return;
+  
+  rules.splice(index, 1);
+  renderRuleTable(currentGroup);
+  alert(`规则「${ruleName}」已删除`);
+}
+
+function showContentDetail(ruleName){
+  const rules = RULES_BY_GROUP[currentGroup] || [];
+  const rule = rules.find(r => r.name === ruleName);
+  if(!rule) return;
+  
+  const contents = rule.contents || [rule.content];
+  const contentList = contents.map((c, i) => `
+    <div style="padding:10px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;align-items:center;">
+      <div><span style="color:#1890ff;font-weight:500;">${i + 1}.</span> ${c}</div>
+      <button class="btn-sm" style="margin-left:10px;" onclick="editContent('${ruleName}', ${i})">编辑</button>
+    </div>
+  `).join('');
+  
+  document.getElementById('contentDetailTitle').textContent = `推送内容详情 - ${rule.name}`;
+  document.getElementById('contentDetailBody').innerHTML = `
+    <div style="margin-bottom:15px;">
+      <div style="font-size:12px;color:#888;margin-bottom:8px;">规则名称</div>
+      <div style="font-weight:500;">${rule.name}</div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:#888;margin-bottom:8px;">内容列表（共${contents.length}条）</div>
+      <div>${contentList}</div>
+    </div>
+  `;
+  document.getElementById('contentDetailModalOverlay').classList.add('show');
+}
+
+function editContent(ruleName, contentIndex){
+  const rules = RULES_BY_GROUP[currentGroup] || [];
+  const rule = rules.find(r => r.name === ruleName);
+  if(!rule) return;
+  
+  const contents = rule.contents || [rule.content];
+  const currentContent = contents[contentIndex];
+  
+  const newContent = prompt(`编辑内容 ${contentIndex + 1}:`, currentContent);
+  if(newContent !== null && newContent.trim() !== ''){
+    if(rule.contents){
+      rule.contents[contentIndex] = newContent.trim();
+    } else {
+      rule.content = newContent.trim();
+    }
+    showContentDetail(ruleName);
+    renderRuleTable(currentGroup);
+  }
+}
+
+function closeContentDetailModal(){
+  document.getElementById('contentDetailModalOverlay').classList.remove('show');
+}
+
+let currentPage = 1;
+const pageSize = 10;
+
+function searchRules(){
+  const searchTerm = document.getElementById('ruleSearchInput').value.trim();
+  const statusFilter = document.getElementById('ruleStatusFilter').value;
+  
+  const rules = RULES_BY_GROUP[currentGroup] || [];
+  const filteredRules = rules.filter(rule => {
+    const matchesSearch = !searchTerm || rule.name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = !statusFilter || rule.status === statusFilter;
+    return matchesSearch && matchesStatus;
+  });
+  
+  currentPage = 1;
+  renderFilteredRules(filteredRules);
+}
+
+function filterRules(){
+  searchRules();
+}
+
+function renderFilteredRules(filteredRules){
+  const totalPages = Math.ceil(filteredRules.length / pageSize);
+  const startIndex = (currentPage - 1) * pageSize;
+  const endIndex = startIndex + pageSize;
+  const paginatedRules = filteredRules.slice(startIndex, endIndex);
+  
+  document.getElementById('ruleCount').textContent = `共 ${filteredRules.length} 条`;
+  const tbody = document.getElementById('ruleTableBody');
+  tbody.innerHTML = '';
+  
+  if(!paginatedRules.length){
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:#bbb;font-size:13px">暂无符合条件的推送规则</td></tr>';
+    return;
+  }
+  
+  const statusMap = {on:'<span class="badge badge-on">已启用</span>',off:'<span class="badge badge-off">已停用</span>',draft:'<span class="badge badge-draft">草稿</span>'};
+  paginatedRules.forEach(r => {
+    const tr = document.createElement('tr');
+    const contents = r.contents || [r.content];
+    const contentDisplay = contents.length > 1 ? `${contents[0]} 等${contents.length}条` : contents[0];
+    tr.innerHTML = `
+      <td style="font-weight:500">${r.name}</td>
+      <td style="color:#1890ff;cursor:pointer;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${contents.join('\n')}" onclick="showContentDetail('${r.name}')">${contentDisplay}</td>
+      <td>${statusMap[r.status]||''}</td>
+      <td><div class="action-wrap">
+        <button class="btn-sm btn-prev" onclick="previewRule('${r.name}')">预览</button>
+        <button class="btn-sm btn-edit" onclick="openRuleModal('${r.name}')">编辑</button>
+        ${r.status==='off' || r.status==='draft'?`<button class="btn-sm btn-enable" onclick="toggleRuleStatus('${r.name}', 'on')">启用</button>`:`<button class="btn-sm btn-disable" onclick="toggleRuleStatus('${r.name}', 'off')">停用</button>`}
+        <button class="btn-sm btn-del" onclick="deleteRule('${r.name}')">删除</button>
+      </div></td>`;
+    tbody.appendChild(tr);
+  });
+  
+  // 更新分页按钮
+  updatePagination(totalPages);
+}
+
+function updatePagination(totalPages){
+  const pagination = document.querySelector('.pagination');
+  const pageButtons = pagination.querySelectorAll('button');
+  
+  // 保留上一页和下一页按钮，更新页码按钮
+  const pageButton = pageButtons[1];
+  pageButton.textContent = currentPage;
+  pageButton.classList.toggle('active', true);
+  
+  // 上一页按钮
+  pageButtons[0].onclick = function(){
+    if(currentPage > 1){
+      currentPage--;
+      searchRules();
+    }
+  };
+  
+  // 下一页按钮
+  pageButtons[2].onclick = function(){
+    const searchTerm = document.getElementById('ruleSearchInput').value.trim();
+    const statusFilter = document.getElementById('ruleStatusFilter').value;
+    const rules = RULES_BY_GROUP[currentGroup] || [];
+    const filteredRules = rules.filter(rule => {
+      const matchesSearch = !searchTerm || rule.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesStatus = !statusFilter || rule.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+    const totalPages = Math.ceil(filteredRules.length / pageSize);
+    
+    if(currentPage < totalPages){
+      currentPage++;
+      searchRules();
+    }
+  };
+}
+
+/* ════ CLICK OUTSIDE ════ */
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.cond-val-wrap')) closeAllDDs();
+});
+[{id:'ruleModalOverlay',fn:closeRuleModal},{id:'groupModalOverlay',fn:closeGroupModal}].forEach(({id,fn})=>{
+  document.getElementById(id).addEventListener('click',e=>{ if(e.target===e.currentTarget) fn(); });
+});
+</script>
+<script>
+// 页面加载时删除AI相关的元素
+window.onload = function() {
+  // 删除AI自然语言输入条
+  const aiBar = document.querySelector('.ai-bar');
+  if (aiBar) {
+    aiBar.remove();
+  }
+  
+  // 删除AI解析结果
+  const aiResult = document.querySelector('.ai-result');
+  if (aiResult) {
+    aiResult.remove();
+  }
+  
+  // 删除内容模式切换
+  const contentMode = document.querySelector('.content-mode-switch');
+  if (contentMode) {
+    contentMode.remove();
+  }
+  
+  // 删除组合套餐面板
+  const bundlePanel = document.getElementById('panel-bundle');
+  if (bundlePanel) {
+    bundlePanel.remove();
+  }
+};
+</script>
+</body>
+</html>
