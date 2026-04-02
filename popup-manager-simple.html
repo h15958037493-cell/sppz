@@ -66,6 +66,8 @@ select.filter-sel{border:1px solid #d9d9d9;border-radius:6px;padding:7px 28px 7p
 .gf-act{border:none;background:none;cursor:pointer;font-size:11px;color:#aaa;padding:3px 6px;border-radius:4px;transition:.15s}
 .gf-act:hover{background:#f0f8ff;color:#1890ff}
 .gf-act.danger:hover{background:#fff1f0;color:#f5222d}
+.gf-act.warning:hover{background:#fff7e6;color:#fa8c16}
+.gf-act.success:hover{background:#f6ffed;color:#52c41a}
 
 .add-group-card{background:#fff;border-radius:10px;border:1.5px dashed #d9d9d9;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:32px 16px;transition:.15s;min-height:152px}
 .add-group-card:hover{border-color:#1890ff;background:#f0f8ff}
@@ -344,6 +346,7 @@ tr:hover td{background:#fafcff}
         </div>
         <select class="filter-sel"><option>全部医院</option><option>衢州人民医院</option><option>浙大一院</option></select>
         <select class="filter-sel"><option>全部科室</option><option>消化内科</option><option>心血管内科</option></select>
+        <select class="filter-sel"><option>全部状态</option><option>启用</option><option>停用</option></select>
         <button class="btn-primary ml-auto" onclick="openGroupModal()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           新建宣教组
@@ -357,10 +360,12 @@ tr:hover td{background:#fafcff}
             <div class="group-folder-icon" style="background:#c41d7f"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
             <div class="group-folder-name">幽门螺杆菌全程管理</div>
             <div class="group-folder-meta">衢州人民医院 · 消化内科 · 检查宣教</div>
+            <div class="group-folder-time" style="color:#999;font-size:11px;margin:8px 0">更新于 2026-04-02 14:30</div>
             <div class="group-folder-footer">
               <div class="group-folder-count"><b>3</b> 条推送规则</div>
               <div class="group-folder-actions">
                 <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+                <button class="gf-act warning" onclick="event.stopPropagation();toggleGroupStatus(this,'幽门螺杆菌全程管理')">停用</button>
                 <button class="gf-act danger" onclick="event.stopPropagation()">删除</button>
               </div>
             </div>
@@ -372,10 +377,12 @@ tr:hover td{background:#fafcff}
             <div class="group-folder-icon" style="background:#237804"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
             <div class="group-folder-name">肠镜检查宣教</div>
             <div class="group-folder-meta">衢州人民医院 · 消化内科 · 检查宣教</div>
+            <div class="group-folder-time" style="color:#999;font-size:11px;margin:8px 0">更新于 2026-04-01 09:15</div>
             <div class="group-folder-footer">
               <div class="group-folder-count"><b>4</b> 条推送规则</div>
               <div class="group-folder-actions">
                 <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+                <button class="gf-act warning" onclick="event.stopPropagation();toggleGroupStatus(this,'肠镜检查宣教')">停用</button>
                 <button class="gf-act danger" onclick="event.stopPropagation()">删除</button>
               </div>
             </div>
@@ -387,10 +394,12 @@ tr:hover td{background:#fafcff}
             <div class="group-folder-icon" style="background:#d46b08"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
             <div class="group-folder-name">心血管慢病管理</div>
             <div class="group-folder-meta">浙大一院 · 心血管内科 · 慢病随访</div>
+            <div class="group-folder-time" style="color:#999;font-size:11px;margin:8px 0">更新于 2026-03-28 16:45</div>
             <div class="group-folder-footer">
               <div class="group-folder-count"><b>1</b> 条推送规则</div>
               <div class="group-folder-actions">
                 <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+                <button class="gf-act warning" onclick="event.stopPropagation();toggleGroupStatus(this,'心血管慢病管理')">停用</button>
                 <button class="gf-act danger" onclick="event.stopPropagation()">删除</button>
               </div>
             </div>
@@ -402,10 +411,12 @@ tr:hover td{background:#fafcff}
             <div class="group-folder-icon" style="background:#531dab"><svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.07-.44.18-.86.18-1a3 3 0 0 0-6 0c0 .14.11.56.18 1H10c-1.1 0-2 .9-2 2v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-5-2a1 1 0 0 1 1 1c0 .14-.05.27-.09.41A1 1 0 0 1 15 6a1 1 0 0 1-.91-.59A1 1 0 0 1 14 5a1 1 0 0 1 1-1zm5 15H10V8h10v11z"/></svg></div>
             <div class="group-folder-name">糖尿病管理</div>
             <div class="group-folder-meta">浙大一院 · 内分泌科 · 慢病随访</div>
+            <div class="group-folder-time" style="color:#999;font-size:11px;margin:8px 0">更新于 2026-03-25 11:20</div>
             <div class="group-folder-footer">
               <div class="group-folder-count"><b>2</b> 条推送规则</div>
               <div class="group-folder-actions">
                 <button class="gf-act" onclick="event.stopPropagation()">编辑</button>
+                <button class="gf-act warning" onclick="event.stopPropagation();toggleGroupStatus(this,'糖尿病管理')">停用</button>
                 <button class="gf-act danger" onclick="event.stopPropagation()">删除</button>
               </div>
             </div>
@@ -465,7 +476,6 @@ tr:hover td{background:#fafcff}
           <input type="text" id="ruleSearchInput" placeholder="搜索规则名称…" onkeyup="if(event.key === 'Enter') searchRules()">
           <button class="btn-search" onclick="searchRules()">搜索</button>
         </div>
-        <select class="filter-sel" id="ruleStatusFilter" onchange="filterRules()"><option value="">启用状态</option><option value="on">已启用</option><option value="off">已停用</option><option value="draft">草稿</option></select>
         <button class="btn-primary ml-auto" onclick="openRuleModal()">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           新增推送规则
@@ -475,7 +485,7 @@ tr:hover td{background:#fafcff}
       <!-- 规则表格 -->
       <div class="table-card">
         <table>
-          <thead><tr><th>规则名称</th><th>推送内容</th><th>状态</th><th>操作</th></tr></thead>
+          <thead><tr><th>规则名称</th><th>推送内容</th><th>状态</th><th>更新时间</th><th>操作</th></tr></thead>
           <tbody id="ruleTableBody"></tbody>
         </table>
         <div class="pagination"><span id="ruleCount">共 0 条</span><button>上一页</button><button class="active">1</button><button>下一页</button></div>
@@ -522,8 +532,7 @@ tr:hover td{background:#fafcff}
     <div class="modal-body">
       <div class="sec-hd"><div class="sec-hd-l">基本信息</div></div>
       <div class="form-row">
-        <div class="form-group"><label>规则名称<span class="req">*</span></label><input class="form-inp" type="text" id="rName" placeholder="请输入规则名称"></div>
-        <div class="form-group"><label>规则描述</label><input class="form-inp" type="text" id="rDesc" placeholder="简短描述（选填）"></div>
+        <div class="form-group" style="flex:1"><label>规则名称<span class="req">*</span></label><input class="form-inp" type="text" id="rName" placeholder="请输入规则名称"></div>
         <div class="form-group" style="display:flex;align-items:flex-end;">
           <button class="btn-sm" onclick="saveAsTemplate()" style="background:#52c41a;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:6px;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -563,10 +572,7 @@ tr:hover td{background:#fafcff}
       </div>
     </div>
 
-    <div class="sec-hd" style="margin-top:20px"><div class="sec-hd-l">推送设置</div></div>
-    <div class="form-row" style="margin-bottom:0">
-      <div class="form-group"><label>保存方式</label><select class="form-sel"><option>保存为草稿</option><option>立即启用</option></select></div>
-    </div>
+
   </div>
   <div class="modal-ft">
     <button class="btn-fc" onclick="closeRuleModal()">取消</button>
@@ -633,6 +639,46 @@ const RULES_BY_GROUP = {
 
 /* ════ NAVIGATION ════ */
 let currentGroup = null;
+let groupStatus = {}; // 存储宣教组状态 {groupName: 'active'|'inactive'}
+
+// 切换宣教组停用/启用状态
+function toggleGroupStatus(btn, groupName){
+  const isActive = !groupStatus[groupName] || groupStatus[groupName] === 'active';
+  
+  if(isActive){
+    // 停用
+    if(confirm(`确定要停用"${groupName}"吗？停用后该组的所有推送规则将不再生效。`)){
+      groupStatus[groupName] = 'inactive';
+      btn.textContent = '启用';
+      btn.classList.remove('warning');
+      btn.classList.add('success');
+      
+      // 给卡片添加停用样式
+      const folder = btn.closest('.group-folder');
+      if(folder){
+        folder.style.opacity = '0.6';
+        folder.style.filter = 'grayscale(0.5)';
+      }
+      
+      console.log(`已停用宣教组: ${groupName}`);
+    }
+  } else {
+    // 启用
+    groupStatus[groupName] = 'active';
+    btn.textContent = '停用';
+    btn.classList.remove('success');
+    btn.classList.add('warning');
+    
+    // 移除停用样式
+    const folder = btn.closest('.group-folder');
+    if(folder){
+      folder.style.opacity = '1';
+      folder.style.filter = 'none';
+    }
+    
+    console.log(`已启用宣教组: ${groupName}`);
+  }
+}
 
 function enterGroup(name, meta, color, count){
   currentGroup = name;
@@ -663,7 +709,7 @@ function renderRuleTable(groupName){
   const tbody = document.getElementById('ruleTableBody');
   tbody.innerHTML='';
   if(!rules.length){
-    tbody.innerHTML='<tr><td colspan="4" style="text-align:center;padding:40px;color:#bbb;font-size:13px">暂无推送规则，点击「新增推送规则」或用 AI 自然语言快速创建</td></tr>';
+    tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:40px;color:#bbb;font-size:13px">暂无推送规则，点击「新增推送规则」或用 AI 自然语言快速创建</td></tr>';
     return;
   }
   const typeClass={ev:'tag-ev',time:'tag-time',cond:'tag-cond'};
@@ -672,10 +718,12 @@ function renderRuleTable(groupName){
     const tr=document.createElement('tr');
     const contents = r.contents || [r.content];
     const contentDisplay = contents.length > 1 ? `${contents[0]} 等${contents.length}条` : contents[0];
+    const updateTime = r.updateTime || r.createTime || '-';
     tr.innerHTML=`
       <td style="font-weight:500">${r.name}</td>
       <td style="color:#1890ff;cursor:pointer;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${contents.join('\n')}" onclick="showContentDetail('${r.name}')">${contentDisplay}</td>
       <td>${statusMap[r.status]||''}</td>
+      <td style="color:#999;font-size:12px">${updateTime}</td>
       <td><div class="action-wrap">
         <button class="btn-sm btn-prev" onclick="previewRule('${r.name}')">预览</button>
         <button class="btn-sm btn-edit" onclick="openRuleModal('${r.name}')">编辑</button>
